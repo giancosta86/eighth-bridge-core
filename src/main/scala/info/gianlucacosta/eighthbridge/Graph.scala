@@ -43,7 +43,7 @@ sealed abstract class Graph[
                     vertexes,
                   updatedLinksByAnchors: Map[Anchors[V], Set[L]] =
                     linksByAnchors
-                  ): Graph[V, L]
+                  ): this.type
 
   def addVertexes(vertexesToAdd: Set[V]): Graph[V, L] =
     copy(
@@ -407,7 +407,7 @@ class UndirectedGraph[V <: Vertex, E <: Edge] protected (
       edgesByAnchors =
         Map[Anchors[V], Set[E]]()
     )
-  override val isDirected: Boolean =
+  override final val isDirected: Boolean =
     false
 
   override protected def copy(updatedVertexes: Set[V], updatedLinksByAnchors: Map[Anchors[V], Set[E]]): Graph[V, E] =
@@ -480,7 +480,7 @@ extends Graph[V, A](
         Map[Anchors[V], Set[A]]()
     )
 
-  override val isDirected: Boolean =
+  override final val isDirected: Boolean =
     true
 
   override protected def copy(updatedVertexes: Set[V], updatedLinksByAnchors: Map[Anchors[V], Set[A]]): Graph[V, A] =
