@@ -1,7 +1,7 @@
 package info.gianlucacosta.eighthbridge.directed
 
-import info.gianlucacosta.eighthbridge.{Anchors, Vertex}
 import info.gianlucacosta.eighthbridge.facets.HasName
+import info.gianlucacosta.eighthbridge.{Anchors, Vertex}
 import info.gianlucacosta.helios.reflection._
 
 class DirectedAnchors[V <: Vertex](val source: V, val target: V)

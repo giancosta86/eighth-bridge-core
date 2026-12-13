@@ -3,8 +3,8 @@ package info.gianlucacosta.eighthbridge
 import info.gianlucacosta.eighthbridge.directed.{Arc, DirectedAnchors}
 import info.gianlucacosta.eighthbridge.facets.TimestampedGraphDiff
 import info.gianlucacosta.eighthbridge.undirected.{Edge, UndirectedAnchors, UnionFind}
-import info.gianlucacosta.helios.facets.HasTimestamp
 import info.gianlucacosta.helios.collections.MapUtils._
+import info.gianlucacosta.helios.facets.HasTimestamp
 
 import scala.annotation.tailrec
 import scala.language.implicitConversions

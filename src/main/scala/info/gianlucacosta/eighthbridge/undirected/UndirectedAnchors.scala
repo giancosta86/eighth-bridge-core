@@ -1,7 +1,7 @@
 package info.gianlucacosta.eighthbridge.undirected
 
-import info.gianlucacosta.eighthbridge.{Anchors, Vertex}
 import info.gianlucacosta.eighthbridge.facets.HasName
+import info.gianlucacosta.eighthbridge.{Anchors, Vertex}
 import info.gianlucacosta.helios.reflection._
 
 class UndirectedAnchors[V <: Vertex](oneVertex: V, anotherVertex: V)

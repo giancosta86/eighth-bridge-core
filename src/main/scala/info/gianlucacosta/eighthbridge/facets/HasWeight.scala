@@ -1,7 +1,7 @@
 package info.gianlucacosta.eighthbridge.facets
 
-import info.gianlucacosta.eighthbridge.{Graph, Link, Vertex}
 import info.gianlucacosta.eighthbridge.undirected.Edge
+import info.gianlucacosta.eighthbridge.{Graph, Link, Vertex}
 import info.gianlucacosta.helios.facets.Facet
 import info.gianlucacosta.helios.mathutils.Numbers
 
