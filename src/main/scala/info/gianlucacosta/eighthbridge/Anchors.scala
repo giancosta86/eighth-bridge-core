@@ -1,6 +1,13 @@
 package info.gianlucacosta.eighthbridge
 
-abstract class Anchors[V <: Vertex](val first: V, val second: V) {
+import info.gianlucacosta.eighthbridge.facets.HasName
+import info.gianlucacosta.helios.reflection.AnyRefUtils._
+
+abstract class Anchors[V <: Vertex] {
+  def first: V
+
+  def second: V
+
   def toSet: Set[V] =
     Set(first, second)
 
@@ -31,4 +38,15 @@ abstract class Anchors[V <: Vertex](val first: V, val second: V) {
 
   override def hashCode(): Int =
     toSet.hashCode()
+
+  override def toString: String =
+    first.safeAs[HasName].flatMap(namedFirst =>
+      second.safeAs[HasName].map(namedSecond =>
+        (namedFirst.name, namedSecond.name)
+      )
+    )
+      .getOrElse(
+        toPair
+      )
+      .toString()
 }

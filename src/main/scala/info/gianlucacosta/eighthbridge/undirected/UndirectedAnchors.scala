@@ -4,8 +4,32 @@ import info.gianlucacosta.eighthbridge.facets.HasName
 import info.gianlucacosta.eighthbridge.{Anchors, Vertex}
 import info.gianlucacosta.helios.reflection._
 
+import info.gianlucacosta.helios.reflection.AnyRefUtils._
+
 class UndirectedAnchors[V <: Vertex](oneVertex: V, anotherVertex: V)
-  extends Anchors[V](oneVertex, anotherVertex) {
+  extends Anchors[V] {
+
+  private val (_first, _second): (V, V) = {
+    oneVertex.safeAs[HasName].flatMap(namedOneVertex => {
+      anotherVertex.safeAs[HasName].map(namedAnotherVertex => {
+        if (namedOneVertex.name < namedAnotherVertex.name)
+          (oneVertex, anotherVertex)
+        else
+          (anotherVertex, oneVertex)
+      })
+    }).getOrElse(
+      if (oneVertex.id < anotherVertex.id)
+        (oneVertex, anotherVertex)
+      else
+        (anotherVertex, oneVertex)
+    )
+  }
+
+  override def first: V =
+    _first
+
+  override def second: V =
+    _second
 
   override def update(updatedVertex: V): this.type =
     new UndirectedAnchors[V](
@@ -20,16 +44,4 @@ class UndirectedAnchors[V <: Vertex](oneVertex: V, anotherVertex: V)
 
   override protected def actualEquals(other: Anchors[V]): Boolean =
     toSet == other.toSet
-
-  override def toString: String = {
-    oneVertex.safeAs[HasName].flatMap(oneVertexNamed =>
-      anotherVertex.safeAs[HasName].map(anotherVertexNamed =>
-        (oneVertexNamed, anotherVertexNamed)
-          .sortedNamePair
-      )
-    ).getOrElse(
-      toPair
-    )
-      .toString()
-  }
 }
