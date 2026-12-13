@@ -1,4 +1,4 @@
-package info.gianlucacosta.eighthbridge.facets
+package info.gianlucacosta.eighthbridge.directed
 
 import info.gianlucacosta.helios.facets.TimestampedFacet
 

@@ -1,4 +1,4 @@
-package info.gianlucacosta.eighthbridge.facets
+package info.gianlucacosta.eighthbridge.directed
 
 case class Barbs(
                      angleInDegrees: Double,
