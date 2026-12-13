@@ -16,4 +16,10 @@ case class BoundedWeight(
     weight <= capacity,
     s"It must be weight(${weight.toSmartString}) <= capacity(${capacity.toSmartString})"
   )
+
+  override def toString: String =
+    if (capacity < Weight.PositiveInfinity)
+      s"${weight.toSmartString};${capacity.toSmartString}"
+    else
+      weight.toSmartString
 }

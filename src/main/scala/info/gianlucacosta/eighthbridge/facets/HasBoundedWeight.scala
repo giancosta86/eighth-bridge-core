@@ -1,25 +1,17 @@
 package info.gianlucacosta.eighthbridge.facets
 
-import info.gianlucacosta.helios.mathutils.Numbers
-
 trait HasBoundedWeight extends HasWeight {
-  def demand: Weight
+  def boundedWeight: BoundedWeight
 
-  def capacity: Weight
+  override def weight: Weight =
+    boundedWeight.weight
 
-  def boundedWeight: BoundedWeight =
-    BoundedWeight(
-      weight =
-        weight,
-      demand =
-        demand,
-      capacity =
-        capacity
-    )
+  def demand: Weight =
+    boundedWeight.demand
+
+  def capacity: Weight =
+    boundedWeight.capacity
 
   override def toString: String =
-    if (capacity < Weight.PositiveInfinity)
-      s"${Numbers.smartString(weight)};${Numbers.smartString(capacity)}"
-    else
-      super.toString
+    boundedWeight.toString
 }
