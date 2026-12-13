@@ -1,4 +1,4 @@
-package info.gianlucacosta.eighthbridge.facets
+package info.gianlucacosta.eighthbridge.timestamped
 
 import info.gianlucacosta.eighthbridge.{Graph, Link, Vertex}
 import info.gianlucacosta.helios.facets.HasTimestamp

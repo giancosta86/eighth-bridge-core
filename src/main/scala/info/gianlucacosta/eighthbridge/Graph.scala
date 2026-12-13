@@ -1,7 +1,7 @@
 package info.gianlucacosta.eighthbridge
 
 import info.gianlucacosta.eighthbridge.directed.{Arc, DirectedAnchors}
-import info.gianlucacosta.eighthbridge.facets.TimestampedGraphDiff
+import info.gianlucacosta.eighthbridge.timestamped.TimestampedGraphDiff
 import info.gianlucacosta.eighthbridge.undirected.{Edge, UndirectedAnchors, UnionFind}
 import info.gianlucacosta.helios.collections.MapUtils._
 import info.gianlucacosta.helios.facets.HasTimestamp
@@ -45,22 +45,22 @@ sealed abstract class Graph[
                     linksByAnchors
                   ): this.type
 
-  def addVertexes(vertexesToAdd: Set[V]): Graph[V, L] =
+  def addVertexes(vertexesToAdd: Set[V]): this.type =
     copy(
       updatedVertexes =
         vertexes ++ vertexesToAdd
     )
 
-  def addVertexes(vertexesToAdd: V*): Graph[V, L] =
+  def addVertexes(vertexesToAdd: V*): this.type =
     addVertexes(vertexesToAdd.toSet)
 
-  def addVertex(vertexToAdd: V): Graph[V, L] =
+  def addVertex(vertexToAdd: V): this.type =
     copy(
       updatedVertexes =
         vertexes + vertexToAdd
     )
 
-  def updateVertex(updatedVertex: V): Graph[V, L] =
+  def updateVertex(updatedVertex: V): this.type =
     copy(
       updatedVertexes =
         vertexes.update(updatedVertex),
@@ -71,15 +71,16 @@ sealed abstract class Graph[
         }
     )
 
-  def updateVertexes(updatedVertexes: Set[V]): Graph[V, L] =
+  def updateVertexes(updatedVertexes: Set[V]): this.type =
     updatedVertexes.foldLeft(this)((cumulatedGraph, vertex) =>
       cumulatedGraph.updateVertex(vertex)
     )
+      .asInstanceOf[this.type]
 
-  def updateVertexes(updatedVertexes: V*): Graph[V, L] =
+  def updateVertexes(updatedVertexes: V*): this.type =
     updateVertexes(updatedVertexes.toSet)
 
-  def removeVertexes(vertexesToRemove: Set[V]): Graph[V, L] =
+  def removeVertexes(vertexesToRemove: Set[V]): this.type =
     copy(
       updatedVertexes =
         vertexes -- vertexesToRemove,
@@ -89,10 +90,10 @@ sealed abstract class Graph[
         )
     )
 
-  def removeVertexes(vertexesToRemove: V*): Graph[V, L] =
+  def removeVertexes(vertexesToRemove: V*): this.type =
     removeVertexes(vertexesToRemove.toSet)
 
-  def removeVertex(vertexToRemove: V): Graph[V, L] =
+  def removeVertex(vertexToRemove: V): this.type =
     removeVertexes(Set(vertexToRemove))
 
   @transient
@@ -118,20 +119,16 @@ sealed abstract class Graph[
       Set()
     )
 
-  def getLinksBetween(firstAnchor: V, secondAnchor: V): Set[L] = {
+  def getLinksBetween(potentialFirstAnchor: V, potentialSecondAnchor: V): Set[L] = {
     val anchors =
-      anchorsCreator(firstAnchor, secondAnchor)
+      anchorsCreator(potentialFirstAnchor, potentialSecondAnchor)
 
     getLinksBetween(anchors)
   }
 
-  def getLinksBetween(anchors: (V, V)): Set[L] =
-    getLinksBetween(anchors._1, anchors._2)
+  def getLinksBetween(anchorPair: (V, V)): Set[L] =
+    getLinksBetween(anchorPair._1, anchorPair._2)
 
-  def getAnchorPair(link: L): Option[(V, V)] =
-    anchorsByLink
-      .get(link)
-      .map(_.toPair)
 
   @transient
   lazy val anchorsByLink: Map[L, Anchors[V]] =
@@ -141,66 +138,73 @@ sealed abstract class Graph[
       }
 
   def getAnchors(link: L): Option[Anchors[V]] =
-    anchorsByLink.get(link)
+    anchorsByLink
+      .get(link)
 
-  def addLink(anchors: Anchors[V], link: L): Graph[V, L] =
+  def getAnchorPair(link: L): Option[(V, V)] =
+    anchorsByLink
+      .get(link)
+      .map(_.toPair)
+
+  def addLink(anchors: Anchors[V], linkToAdd: L): this.type =
     if (anchors.toSet.subsetOf(vertexes))
       copy(
         updatedLinksByAnchors =
-          linksByAnchors.safeAdd(anchors -> link)
+          linksByAnchors.safeAdd(anchors -> linkToAdd)
       )
     else
       this
 
-  def addLink(firstAnchor: V, secondAnchor: V, linkToAdd: L): Graph[V, L] = {
+  def addLink(potentialFirstAnchor: V, potentialSecondAnchor: V, linkToAdd: L): this.type = {
     val anchors =
-      anchorsCreator(firstAnchor, secondAnchor)
+      anchorsCreator(potentialFirstAnchor, potentialSecondAnchor)
 
     addLink(anchors, linkToAdd)
   }
 
-  def addLink(anchorPair: (V, V), linkToAdd: L): Graph[V, L] = {
+  def addLink(anchorPair: (V, V), linkToAdd: L): this.type = {
     val anchors =
-      anchorsCreator(
-        anchorPair._1,
-        anchorPair._2
-      )
+      anchorsCreator.tupled(anchorPair)
 
     addLink(anchors, linkToAdd)
   }
 
-  def updateLink(updatedLink: L): Graph[V, L] =
+  def updateLink(updatedLink: L): this.type =
     copy(
       updatedLinksByAnchors =
-        linksByAnchors.mapValues(
-          _.update(updatedLink)
-        )
+        linksByAnchors.map {
+          case (anchors, links) =>
+            anchors ->
+              links.update(updatedLink)
+        }
     )
 
-  def updateLinks(updatedLinks: Set[L]): Graph[V, L] =
+  def updateLinks(updatedLinks: Set[L]): this.type =
     updatedLinks.foldLeft(this)((cumulatedGraph, link) =>
-        cumulatedGraph.updateLink(link)
-      )
+      cumulatedGraph.updateLink(link)
+    )
+      .asInstanceOf[this.type]
 
-  def updateLinks(updatedLinks: L*): Graph[V, L] =
+  def updateLinks(updatedLinks: L*): this.type =
     updateLinks(updatedLinks.toSet)
 
-  def removeLinks(linksToRemove: Set[L]): Graph[V, L] =
+  def removeLinks(linksToRemove: Set[L]): this.type =
     copy(
       updatedLinksByAnchors =
         linksByAnchors
-          .mapValues(
-            _ -- linksToRemove
-          )
+          .map { case (anchors, links) =>
+            anchors ->
+              (links -- linksToRemove)
+          }
           .filter { case (_, links) =>
             links.nonEmpty
           }
     )
 
-  def removeLinks(linksToRemove: L*): Graph[V, L] =
+  def removeLinks(linksToRemove: L*): this.type =
     removeLinks(linksToRemove.toSet)
 
-  def removeLink(linkToRemove: L): Graph[V, L] =
+  def removeLink(linkToRemove: L): this.type =
     removeLinks(Set(linkToRemove))
 
   @transient
@@ -245,15 +249,16 @@ sealed abstract class Graph[
   @transient
   lazy val connectedLinksByVertex: Map[V, Set[L]] =
     linksByAnchors
-      .toList
       .flatMap {
         case (anchors, link) =>
           val vertexPair =
             anchors.toPair
 
           Set(
-            vertexPair._1 -> link,
-            vertexPair._2 -> link
+            vertexPair._1 ->
+              link,
+            vertexPair._2 ->
+              link
           )
       }
       .groupBy(_._1)
@@ -287,7 +292,7 @@ sealed abstract class Graph[
 }
 
 object Graph {
-  implicit def autoUpcast[
+  implicit def covariantUpcast[
     ParentVertex <: Vertex,
     ParentLink <: Link,
     ChildVertex <: ParentVertex,
@@ -296,95 +301,15 @@ object Graph {
    ): Graph[ParentVertex, ParentLink] =
     self.asInstanceOf[Graph[ParentVertex, ParentLink]]
 
-  implicit def autocastToUndirectedGraph[V <: Vertex, E <: Edge](graph: Graph[V, E]): UndirectedGraph[V, E] =
+  implicit def graphToUndirectedGraph[V <: Vertex, E <: Edge](graph: Graph[V, E]): UndirectedGraph[V, E] =
     graph.asInstanceOf[UndirectedGraph[V, E]]
 
-  implicit def autocastToDirectedGraph[V <: Vertex, A <: Arc](graph: Graph[V, A]): DirectedGraph[V, A] =
+  implicit def graphToDirectedGraph[V <: Vertex, A <: Arc](graph: Graph[V, A]): DirectedGraph[V, A] =
     graph.asInstanceOf[DirectedGraph[V, A]]
 
   implicit class GraphExtensions[V <: Vertex, L <: Link](self: Graph[V, L]) {
     def downcast[ChildVertex <: V, ChildLink <: L]: Graph[ChildVertex, ChildLink] =
       self.asInstanceOf[Graph[ChildVertex, ChildLink]]
-  }
-
-  implicit class TimestampedGraphExtensions[
-    V <: Vertex with HasTimestamp,
-    L <: Link with HasTimestamp](
-                                  self: Graph[V, L]
-                                ) {
-    def getDiffSince(referenceGraph: Graph[V, L]): TimestampedGraphDiff[V, L] = {
-      val addedVertexes =
-        self.vertexes -- referenceGraph.vertexes
-
-      val addedLinks =
-        self.links -- referenceGraph.links
-
-      val removedVertexes =
-        referenceGraph.vertexes -- self.vertexes
-
-      val removedLinks =
-        referenceGraph.links -- self.links
-
-      val keptVertexes =
-        self.vertexes -- addedVertexes
-
-      val updatedVertexes =
-        keptVertexes
-          .filter(vertex => {
-            val referenceVertex =
-              referenceGraph.vertexesById(vertex.id)
-
-            vertex.isNewerThan(referenceVertex)
-          })
-
-      val keptLinks =
-        self.links -- addedLinks
-
-      val updatedLinks =
-        keptLinks
-          .filter(link => {
-            val referenceLink =
-              referenceGraph.linksById(link.id)
-
-            link.isNewerThan(referenceLink)
-          })
-
-      TimestampedGraphDiff(
-        updatedVertexes =
-          updatedVertexes,
-
-        updatedLinks =
-          updatedLinks,
-
-        addedVertexes =
-          addedVertexes,
-
-        addedLinks =
-          addedLinks,
-
-        removedVertexes =
-          removedVertexes,
-
-        removedLinks =
-          removedLinks
-      )
-    }
-  }
-}
-
-object UndirectedGraph {
-  implicit def autoUpcast[
-    ParentVertex <: Vertex,
-    ParentEdge <: Edge,
-    ChildVertex <: ParentVertex,
-    ChildEdge <: ParentEdge](
-                              self: UndirectedGraph[ChildVertex, ChildEdge]
-                            ): UndirectedGraph[ParentVertex, ParentEdge] =
-    self.asInstanceOf[UndirectedGraph[ParentVertex, ParentEdge]]
-
-  implicit class UndirectedGraphExtensions[V <: Vertex, E <: Edge](self: UndirectedGraph[V, E]) {
-    def downcast[ChildVertex <: V, ChildEdge <: E]: UndirectedGraph[ChildVertex, ChildEdge] =
-      self.asInstanceOf[UndirectedGraph[ChildVertex, ChildEdge]]
   }
 }
 
@@ -407,15 +332,21 @@ class UndirectedGraph[V <: Vertex, E <: Edge] protected (
       edgesByAnchors =
         Map[Anchors[V], Set[E]]()
     )
+
   override final val isDirected: Boolean =
     false
 
-  override protected def copy(updatedVertexes: Set[V], updatedLinksByAnchors: Map[Anchors[V], Set[E]]): Graph[V, E] =
+  override protected def copy(
+                               updatedVertexes: Set[V],
+                               updatedEdgesByAnchors: Map[Anchors[V], Set[E]]
+                             ): this.type =
     new UndirectedGraph(
       vertexes =
         updatedVertexes,
-      updatedLinksByAnchors
+      edgesByAnchors =
+        updatedEdgesByAnchors
     )
+      .asInstanceOf[this.type]
 
   @transient
   lazy val isCyclic: Boolean = {
@@ -443,19 +374,19 @@ class UndirectedGraph[V <: Vertex, E <: Edge] protected (
       )
 }
 
-object DirectedGraph {
-  implicit def autoUpcast[
+object UndirectedGraph {
+  implicit def covariantUpcast[
     ParentVertex <: Vertex,
-    ParentArc <: Arc,
+    ParentEdge <: Edge,
     ChildVertex <: ParentVertex,
-    ChildArc <: ParentArc](
-                              self: DirectedGraph[ChildVertex, ChildArc]
-                            ): DirectedGraph[ParentVertex, ParentArc] =
-    self.asInstanceOf[DirectedGraph[ParentVertex, ParentArc]]
+    ChildEdge <: ParentEdge](
+                              self: UndirectedGraph[ChildVertex, ChildEdge]
+                            ): UndirectedGraph[ParentVertex, ParentEdge] =
+    self.asInstanceOf[UndirectedGraph[ParentVertex, ParentEdge]]
 
-  implicit class DirectedGraphExtensions[V <: Vertex, A <: Arc](self: DirectedGraph[V, A]) {
-    def downcast[ChildVertex <: V, ChildArc <: A]: DirectedGraph[ChildVertex, ChildArc] =
-      self.asInstanceOf[DirectedGraph[ChildVertex, ChildArc]]
+  implicit class UndirectedGraphExtensions[V <: Vertex, E <: Edge](self: UndirectedGraph[V, E]) {
+    def downcast[ChildVertex <: V, ChildEdge <: E]: UndirectedGraph[ChildVertex, ChildEdge] =
+      self.asInstanceOf[UndirectedGraph[ChildVertex, ChildEdge]]
   }
 }
 
@@ -483,13 +414,17 @@ extends Graph[V, A](
   override final val isDirected: Boolean =
     true
 
-  override protected def copy(updatedVertexes: Set[V], updatedLinksByAnchors: Map[Anchors[V], Set[A]]): Graph[V, A] =
+  override protected def copy(
+                               updatedVertexes: Set[V],
+                               updatedLinksByAnchors: Map[Anchors[V], Set[A]]
+                             ): this.type =
     new DirectedGraph(
       vertexes =
         updatedVertexes,
       arcsByAnchors =
         updatedLinksByAnchors
     )
+      .asInstanceOf[this.type]
 
   @transient
   lazy val successorsByVertex: Map[V, Set[V]] =
@@ -497,7 +432,9 @@ extends Graph[V, A](
       .keySet
       .groupBy(_.first)
       .mapValues(
-        _.map(_.second)
+        _
+          .map(_.second)
+          .toSet
       )
 
   /**
@@ -517,7 +454,8 @@ extends Graph[V, A](
       }
       .mapValues(
         _.flatMap({
-            case (_, links) => links
+            case (_, links) =>
+              links
           })
           .toSet
       )
@@ -537,7 +475,9 @@ extends Graph[V, A](
       .keySet
       .groupBy(_.second)
       .mapValues(
-        _.map(_.first)
+        _
+          .map(_.first)
+          .toSet
       )
 
   /**
@@ -558,7 +498,8 @@ extends Graph[V, A](
       }
       .mapValues(
         _.flatMap({
-            case (_, links) => links
+            case (_, links) =>
+              links
           })
           .toSet
       )
@@ -588,7 +529,7 @@ extends Graph[V, A](
 
 
   /**
-   * Takes an initial value and applies the given <b>VertexFoldProcessor</b> to every vertex
+   * Takes an initial value and applies the given cumulating function to every vertex
    * in the graph, starting from the root vertexes, with the following rules:
    *
    * <ul>
@@ -699,4 +640,21 @@ extends Graph[V, A](
       (_, _) => ()
     )
       .isEmpty
+}
+
+
+object DirectedGraph {
+  implicit def covariantUpcast[
+    ParentVertex <: Vertex,
+    ParentArc <: Arc,
+    ChildVertex <: ParentVertex,
+    ChildArc <: ParentArc](
+                            self: DirectedGraph[ChildVertex, ChildArc]
+                          ): DirectedGraph[ParentVertex, ParentArc] =
+    self.asInstanceOf[DirectedGraph[ParentVertex, ParentArc]]
+
+  implicit class DirectedGraphExtensions[V <: Vertex, A <: Arc](self: DirectedGraph[V, A]) {
+    def downcast[ChildVertex <: V, ChildArc <: A]: DirectedGraph[ChildVertex, ChildArc] =
+      self.asInstanceOf[DirectedGraph[ChildVertex, ChildArc]]
+  }
 }

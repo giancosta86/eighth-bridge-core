@@ -2,7 +2,7 @@ package info.gianlucacosta.eighthbridge.directed
 
 import info.gianlucacosta.eighthbridge.{Anchors, Vertex}
 
-class DirectedAnchors[V <: Vertex](val source: V, val target: V)
+class DirectedAnchors[V <: Vertex](source: V, target: V)
   extends Anchors[V] {
 
   override val first: V =
