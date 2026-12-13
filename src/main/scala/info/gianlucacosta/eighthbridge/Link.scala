@@ -13,8 +13,14 @@ object Link {
           .toString
   }
 
-  implicit class LinkIterableExtensions[L <: Link](self: Iterable[L]) {
-    def toAnchorStrings(graph: Graph[_ <: Vertex, L]): Iterable[String] =
+  implicit class LinkListExtensions[L <: Link](self: List[L]) {
+    def toAnchorStrings(graph: Graph[_ <: Vertex, L]): List[String] =
+      self
+        .map(_.toAnchorString(graph))
+  }
+
+  implicit class LinkSetExtensions[L <: Link](self: Set[L]) {
+    def toAnchorStrings(graph: Graph[_ <: Vertex, L]): Set[String] =
       self
         .map(_.toAnchorString(graph))
   }
