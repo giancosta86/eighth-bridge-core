@@ -1,6 +1,6 @@
 package info.gianlucacosta.eighthbridge.facets
 
-import info.gianlucacosta.helios.mathutils.DoubleUtils.DoubleExtensions
+import info.gianlucacosta.helios.maths.DoubleUtils.DoubleExtensions
 
 case class BoundedWeight(
                         weight: Weight,
