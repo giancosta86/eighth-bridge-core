@@ -4,9 +4,6 @@ import info.gianlucacosta.helios.facets.Facet
 
 import scala.language.implicitConversions
 
-/**
- * Object having a name
- */
 trait HasName extends Facet {
   def name: String
 
