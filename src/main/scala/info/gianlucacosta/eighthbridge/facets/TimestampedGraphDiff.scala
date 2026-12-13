@@ -32,8 +32,7 @@ object TimestampedGraphDiff {
       with HasTimestamp,
     L <: Link
       with HasTimestamp
-  ](graph: Graph[V, L]):
-  TimestampedGraphDiff[V, L] =
+  ](graph: Graph[V, L]): TimestampedGraphDiff[V, L] =
     TimestampedGraphDiff(
       updatedVertexes =
         Set(),
