@@ -37,7 +37,7 @@ class UnionFind[V <: Vertex, E <: Edge] private(
       graph =
         graph,
       edges =
-        Set(),
+        Set[E](),
       hasCycles =
         false,
       rootByVertex =
@@ -85,17 +85,17 @@ class UnionFind[V <: Vertex, E <: Edge] private(
             iRoot == jRoot
 
           val (updatedRootByVertex, updatedRankByVertex): (Map[V, V], Map[V, Int]) =
-            if (rankByVertex(iRoot) < rankByVertex(jRoot))
-              (
-                compressedRootByVertex +
-                  (iRoot -> jRoot),
-
-                rankByVertex
-              )
-            else if (rankByVertex(iRoot) > rankByVertex(jRoot))
+            if (rankByVertex(iRoot) > rankByVertex(jRoot))
               (
                 compressedRootByVertex +
                   (jRoot -> iRoot),
+
+                rankByVertex
+              )
+            else if (rankByVertex(jRoot) > rankByVertex(iRoot))
+              (
+                compressedRootByVertex +
+                  (iRoot -> jRoot),
 
                 rankByVertex
               )
@@ -105,9 +105,10 @@ class UnionFind[V <: Vertex, E <: Edge] private(
                   (jRoot -> iRoot),
 
                 rankByVertex +
-                  (iRoot ->
-                    (rankByVertex(iRoot) + 1)
-                    )
+                  (
+                    iRoot ->
+                      (rankByVertex(iRoot) + 1)
+                  )
               )
 
           new UnionFind[V, E](
