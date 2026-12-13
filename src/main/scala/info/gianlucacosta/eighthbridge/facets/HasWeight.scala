@@ -22,7 +22,6 @@ object HasWeight {
   }
 
   implicit class WeightedGraphExtensions[V <: Vertex, L <: Link with HasWeight](self: Graph[V, L]) {
-    //TODO! Use this function, as well as getMaxLinkBetween, all over the algorithms!
     def getMinLinkBetween(source: V, target: V): Option[L] =
       self
         .getLinksBetween(source, target)
@@ -58,9 +57,6 @@ object HasWeight {
         return Some(0)
       }
 
-      var shortestPathVertexes: Set[V] =
-        Set(startVertex)
-
       var fringe: Set[V] =
         self.vertexes - startVertex
 
@@ -90,9 +86,6 @@ object HasWeight {
           return Some(nextShortestPathLength)
         }
 
-        shortestPathVertexes +=
-          nextPathVertex
-
         fringe =
           fringe - nextPathVertex
 
@@ -110,7 +103,7 @@ object HasWeight {
         })
       }
 
-      throw new Exception("This point should never be reached!")
+      throw new Exception("Cannot compute the shortest path between the given vertexes!")
     }
   }
 
