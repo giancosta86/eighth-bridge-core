@@ -26,7 +26,7 @@ class DirectedAnchors[V <: Vertex](val source: V, val target: V)
           .namePair
       ))
         .getOrElse(
-          (source, target)
+          toPair
         )
         .toString()
 }

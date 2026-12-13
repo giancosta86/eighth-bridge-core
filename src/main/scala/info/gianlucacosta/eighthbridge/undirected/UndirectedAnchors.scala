@@ -10,10 +10,11 @@ class UndirectedAnchors[V <: Vertex](oneVertex: V, anotherVertex: V)
   override def update(updatedVertex: V): this.type =
     new UndirectedAnchors[V](
       oneVertex =
-        oneVertex.update(updatedVertex),
-
+        oneVertex
+          .update(updatedVertex),
       anotherVertex =
-        anotherVertex.update(updatedVertex)
+        anotherVertex
+          .update(updatedVertex)
     )
       .asInstanceOf[this.type]
 
