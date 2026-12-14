@@ -4,10 +4,11 @@ import info.gianlucacosta.eighthbridge.directed.{Arc, DirectedAnchors}
 import info.gianlucacosta.eighthbridge.timestamped.TimestampedGraphDiff
 import info.gianlucacosta.eighthbridge.undirected.{Edge, UndirectedAnchors, UnionFind}
 import info.gianlucacosta.helios.collections.MapUtils._
-import info.gianlucacosta.helios.facets.HasTimestamp
+import info.gianlucacosta.helios.facets.{HasTimestamp, SettableFacet}
 
 import scala.annotation.tailrec
 import scala.language.implicitConversions
+import info.gianlucacosta.helios.facets.SettableFacet._
 
 sealed abstract class Graph[
   V <: Vertex,
@@ -273,6 +274,75 @@ sealed abstract class Graph[
       vertex,
       Set()
     )
+
+  def copyWithFacetsTo[TargetV <: Vertex, TargetL <: Link](
+        targetGraph: Graph[TargetV, TargetL],
+        targetVertexCreator: (V) => TargetV,
+        targetLinkCreator: (V, V, L) => TargetL,
+        vertexIncludedFacets: Set[Class[_ <: SettableFacet]] =
+          Set(),
+        vertexExcludedFacets: Set[Class[_ <: SettableFacet]] =
+          Set(),
+        linkIncludedFacets: Set[Class[_ <: SettableFacet]] =
+          Set(),
+        linkExcludedFacets: Set[Class[_ <: SettableFacet]] =
+          Set()
+      ): Graph[TargetV, TargetL] = {
+    require(targetGraph.isDirected == isDirected)
+
+    require(targetGraph.isEmpty)
+
+    var result =
+      targetGraph
+
+    var targetVertexByVertex: Map[V, TargetV] =
+      Map()
+
+    vertexes.foreach(vertex => {
+      val targetVertex =
+        targetVertexCreator(vertex)
+          .copyFacetsFrom(
+            vertex,
+            includedFacets =
+              vertexIncludedFacets,
+            excludedFacets =
+              vertexExcludedFacets
+          )
+
+      targetVertexByVertex +=
+        vertex -> targetVertex
+
+      result =
+        result.addVertex(targetVertex)
+    })
+
+    links.foreach(link => {
+      val (firstAnchor, secondAnchor): (V, V) =
+        anchorsByLink(link)
+          .toPair
+
+      val targetAnchors =
+        (
+          targetVertexByVertex(firstAnchor),
+          targetVertexByVertex(secondAnchor)
+        )
+
+      val targetLink: TargetL =
+        targetLinkCreator(firstAnchor, secondAnchor, link)
+          .copyFacetsFrom(
+            link,
+            includedFacets =
+              linkIncludedFacets,
+            excludedFacets =
+              linkExcludedFacets
+          )
+
+      result =
+        result.addLink(targetAnchors, targetLink)
+    })
+
+    result
+  }
 
   override def equals(obj: Any): Boolean = {
     obj match {
