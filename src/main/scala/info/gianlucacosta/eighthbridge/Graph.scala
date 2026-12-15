@@ -1,14 +1,13 @@
 package info.gianlucacosta.eighthbridge
 
 import info.gianlucacosta.eighthbridge.directed.{Arc, DirectedAnchors}
-import info.gianlucacosta.eighthbridge.timestamped.TimestampedGraphDiff
 import info.gianlucacosta.eighthbridge.undirected.{Edge, UndirectedAnchors, UnionFind}
 import info.gianlucacosta.helios.collections.MapUtils._
-import info.gianlucacosta.helios.facets.{HasTimestamp, SettableFacet}
+import info.gianlucacosta.helios.facets.SettableFacet
+import info.gianlucacosta.helios.facets.SettableFacet._
 
 import scala.annotation.tailrec
 import scala.language.implicitConversions
-import info.gianlucacosta.helios.facets.SettableFacet._
 
 sealed abstract class Graph[
   V <: Vertex,
