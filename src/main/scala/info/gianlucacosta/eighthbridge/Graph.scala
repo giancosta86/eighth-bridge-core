@@ -2,7 +2,7 @@ package info.gianlucacosta.eighthbridge
 
 import info.gianlucacosta.eighthbridge.directed.{Arc, DirectedAnchors}
 import info.gianlucacosta.eighthbridge.undirected.{Edge, UndirectedAnchors, UnionFind}
-import info.gianlucacosta.helios.collections.MapUtils._
+import info.gianlucacosta.helios.collections.MapOps._
 import info.gianlucacosta.helios.facets.SettableFacet
 import info.gianlucacosta.helios.facets.SettableFacet._
 

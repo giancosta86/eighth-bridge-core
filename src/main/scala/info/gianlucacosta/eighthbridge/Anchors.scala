@@ -1,7 +1,7 @@
 package info.gianlucacosta.eighthbridge
 
 import info.gianlucacosta.eighthbridge.facets.HasName
-import info.gianlucacosta.helios.reflection.AnyRefUtils._
+import info.gianlucacosta.helios.reflection.AnyRefOps._
 
 abstract class Anchors[V <: Vertex] {
   def first: V

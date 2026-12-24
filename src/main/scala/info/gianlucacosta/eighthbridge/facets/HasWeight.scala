@@ -3,7 +3,7 @@ package info.gianlucacosta.eighthbridge.facets
 import info.gianlucacosta.eighthbridge.undirected.Edge
 import info.gianlucacosta.eighthbridge.{Graph, Link, Vertex}
 import info.gianlucacosta.helios.facets.Facet
-import info.gianlucacosta.helios.maths.DoubleUtils.DoubleExtensions
+import info.gianlucacosta.helios.maths.DoubleOps._
 
 trait HasWeight extends Facet {
   def weight: Weight
